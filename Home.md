@@ -4,6 +4,7 @@
 
 Il giocatore veste i panni di uno studente di Camerino: studia i corsi rispondendo a domande, tiene sotto controllo lo **stress**, sblocca e supera **prove intermedie** ed **esami finali** e accumula **CFU** a ogni esame finale superato. La torre dell'università è la mappa della progressione: un piano per corso, la laurea in cima.
 
+
 ## Indice della Wiki
 
 - [Requisiti e Traccia](Requisiti-e-Traccia)
