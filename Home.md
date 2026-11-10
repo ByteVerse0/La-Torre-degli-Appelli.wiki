@@ -22,18 +22,6 @@ Il giocatore veste i panni di uno studente di Camerino: studia i corsi risponden
 - [Limiti Noti](Limiti-Noti)
 - [Uso dell'AI](Uso-dell-AI)
 
-## Avvio rapido
-
-```bash
-git clone https://github.com/ByteVerse0/La-Torre-degli-Appelli.git
-cd La-Torre-degli-Appelli
-```
-poi
-
-```bash
-./gradlew build
-./gradlew run
-```
 
 ## Informazioni sul progetto
 
