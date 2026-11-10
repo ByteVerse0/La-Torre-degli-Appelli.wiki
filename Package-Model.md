@@ -1,0 +1,209 @@
+# Package `model`
+
+## A cosa serve
+Il package `model` contiene **ciò di cui è fatto il gioco e le sue regole fondamentali**: lo studente con il suo stato, i corsi con argomenti e domande, gli esami e le condizioni per poterli tentare.
+
+È il cuore del progetto: non conosce la grafica, il salvataggio su file né i service.
+
+## Come è fatto
+Le classi si dividono in tre gruppi.
+
+| Gruppo | Classi | Ruolo |
+|---|---|---|
+| **Il giocatore** | `Studente` | Tiene lo stato (stress, CFU, conoscenza, corsi superati) |
+| **I contenuti** | `Corso`, `Argomento`, `Domanda`, `Difficolta`, `DomandaMescolata` | Ciò che il giocatore studia e a cui risponde |
+| **Le prove** | `Esame`, `EsameIntermedio`, `EsameFinale`, `EsitoEsame`, `RegoleDiAmmissione` | Come si svolge una prova e chi può tentarla |
+
+I contenuti sono strutturati ad albero: un `Corso` contiene `Argomento`, che contengono `Domanda`.
+
+---
+
+## `Studente`
+
+### A cosa serve
+Rappresenta il giocatore. Tiene i dati anagrafici (nome, cognome, matricola) e tutto lo stato della partita:
+- lo **stress** (0-100);
+- i **CFU** ottenuti;
+- la **conoscenza di ogni corso** (0-100);
+- l'insieme dei **corsi superati**.
+
+### Perché è fatto così
+Lo stato di una partita è tutto qui, quindi è la classe che va protetta di più. Per questo:
+- **valida i dati nel costruttore**: nome e cognome devono essere solo lettere (almeno 3), la matricola un intero positivo; altrimenti `IllegalArgumentException`;
+- **mantiene i valori nei limiti**: stress e conoscenza non escono mai da 0-100, qualunque quantità si aggiunga o tolga;
+- **non regala le sue collezioni**: `getConoscenze` e `getCorsiSuperati` restituiscono viste in sola lettura. Chi le riceve non può modificarle e creare uno stato incoerente;
+- **rifiuta quantità negative**: per togliere stress si usa `riduciStress`, non un `aumentaStress` negativo.
+
+Conoscenza e corsi superati sono indicizzati per **nome del corso**, non per oggetto `Corso`. Lo studente non dipende dai corsi caricati: il suo stato si salva e si ricarica senza dover ricostruire i corsi.
+
+### Cosa offre
+- operazioni sullo stato: `aumentaStress`, `riduciStress`, `aumentaConoscenza`, `aggiungiCfu`, `registraCorsoSuperato`;
+- domande sullo stato: `getStress`, `getCfu`, `getConoscenza(corso)`, `haSuperato(corso)`;
+- `rispondi`: il giocatore risponde a una domanda di studio.
+
+### Come funziona `rispondi`
+1. controlla che corso, argomento e domanda non siano nulli;
+2. controlla che l'argomento appartenga davvero al corso e che la domanda appartenga all'argomento: un'incoerenza è un errore di programmazione e fa fallire subito;
+3. verifica se la risposta è corretta;
+4. applica gli effetti previsti dalla difficoltà della domanda (vedi `Difficolta`).
+
+### Un dettaglio di visibilità
+Gli effetti di una risposta sono applicati da due metodi, `assorbiCorretta` e `assorbiErrata`, usati sia dallo studio sia dall'esame finale. La regola "quanto stress e conoscenza cambiano" sta in un punto solo. Sono **visibili solo dentro il package**, e non pubblici: sono un dettaglio interno del dominio, e la GUI non deve poterli chiamare saltando i controlli di `rispondi`.
+
+### Identità
+Due studenti sono lo stesso se hanno la stessa **matricola** (`equals` e `hashCode`): è l'unico dato stabile e unico.
+
+---
+
+## `Corso` e `Argomento`
+
+### A cosa servono
+`Corso` è una materia, con nome e CFU. `Argomento` è una sua parte, con un nome, una descrizione da leggere e le sue domande.
+
+### Come funzionano
+Sono contenitori: ognuno ha una lista (di argomenti o di domande) che si riempie quando viene caricato `corsi.xml`. Le liste sono esposte **in sola lettura**.
+- `Corso.haDomande()` dice se almeno un argomento ha domande: serve a rifiutare un esame su un corso vuoto.
+- `Corso` ha `equals` e `hashCode` sul **nome**, perché viene usato in insiemi e come identificatore.
+
+### Cosa non fanno
+Non conoscono lo studente. Un corso è un dato fisso, uguale per tutti i giocatori.
+
+---
+
+## `Domanda` e `Difficolta`
+
+### A cosa servono
+`Domanda` è una domanda a risposta multipla: testo, opzioni, posizione della risposta giusta e difficoltà. `Difficolta` dice **quanto pesa** rispondere a quella domanda.
+
+### Cosa cambia in base alla difficoltà
+
+| Difficoltà | Corretta | Errata |
+|---|---|---|
+| `FACILE` | −1 stress, +5 conoscenza | +2 stress, +3 conoscenza |
+| `MEDIA` | −1 stress, +10 conoscenza | +3 stress, +3 conoscenza |
+| `DIFFICILE` | −2 stress, +15 conoscenza | +5 stress, +3 conoscenza |
+
+`Difficolta` ha anche un **livello** (1, 2, 3) che permette di ordinare le domande dalla più facile alla più difficile senza guardare il tipo.
+
+### Perché un enum e non tre classi
+I tre livelli differiscono solo per dei numeri, non per comportamento. Tre sottoclassi di `Domanda` sarebbero state ereditarietà inutile; l'enum tiene tutti i numeri in un posto solo. Aggiungere un livello vuol dire aggiungere una riga. Per il confronto con i relax, vedi [Package Relax](Package-Relax).
+
+### Controlli
+Il costruttore di `Domanda` rifiuta testo vuoto, elenco di opzioni vuoto, indice della risposta giusta fuori dall'elenco e difficoltà nulla. Una domanda sbagliata non può esistere.
+
+---
+
+## `DomandaMescolata`
+
+### A cosa serve
+Presenta una domanda con le **opzioni in ordine casuale**, in modo che la risposta giusta non stia sempre nello stesso posto.
+
+### Il problema che risolve
+Se le opzioni sono mescolate, la posizione scelta a schermo non coincide più con l'indice dell'opzione nella domanda originale, che è quello usato per correggere. `DomandaMescolata` fa da **traduttore** tra le due: `indiceOriginale(posizione)` restituisce l'indice vero, `isCorretta(posizione)` dice se la scelta era giusta.
+
+### Dettagli da conoscere
+- La domanda originale **non viene modificata**: la `DomandaMescolata` conserva solo l'ordine nuovo, quindi la stessa domanda può essere mostrata mescolata in modi diversi in momenti diversi.
+- Il costruttore accetta un `Random`: con un generatore dato l'ordine è prevedibile, e i test non dipendono dal caso.
+
+---
+
+## `Esame`, `EsameIntermedio` ed `EsameFinale`
+
+### A cosa servono
+Rappresentano le due prove del gioco. `Esame` definisce **come si svolge una prova**, uguale per entrambe. `EsameIntermedio` ed `EsameFinale` stabiliscono i dettagli che le distinguono.
+
+### Perché una classe astratta
+Il percorso di una prova è sempre lo stesso: si controlla l'ammissione, si correggono le risposte aggiornando lo studente, si restituisce l'esito. Cambiano i dettagli: chi è ammesso, cosa succede a ogni risposta, quante servono per passare. Si usa il pattern **Template Method**: `sostieni` fissa l'ordine dei passi ed è `final`, quindi nessuna sottoclasse può cambiarlo. Le sottoclassi riempiono solo i "buchi" (*hook*).
+
+### Come funziona `sostieni`
+1. controlla che studente e risposte non siano nulli;
+2. chiede alla sottoclasse se lo studente è ammesso (`ammette`). Se no, restituisce subito il motivo del rifiuto, **senza modificare nulla**;
+3. controlla che il numero di risposte sia quello delle domande;
+4. per ogni risposta chiede alla sottoclasse di applicare l'effetto (`applicaCorretta` o `applicaErrata`);
+5. chiede alla sottoclasse se il numero di risposte giuste basta (`superata`);
+6. restituisce `SUPERATO` o `NON_SUPERATO`.
+
+### Le due prove a confronto
+
+| | `EsameIntermedio` | `EsameFinale` (il "boss") |
+|---|---|---|
+| Domande | 3, scelte a caso | 5, **preferendo le difficili** |
+| Ammissione | conoscenza ≥ 50 | conoscenza ≥ 80 **e** stress < 70 |
+| Si supera con | almeno 2 corrette | almeno 3 corrette |
+| Risposta corretta | toglie stress, **non** dà conoscenza | toglie stress e dà conoscenza (come nello studio) |
+| Risposta errata | stress, +2 extra | stress, +4 extra |
+
+### Dettagli da conoscere
+- **Un esame è immutabile.** Le domande vengono scelte alla creazione e non cambiano più. Ogni nuovo tentativo richiede un nuovo esame, con domande nuove.
+- **La soglia di superamento è il 60%** delle domande, arrotondato per eccesso: 2 su 3, 3 su 5.
+- **`corretteNecessarie()`** calcola quante corrette servono usando la stessa regola che decide l'esito. La GUI può mostrarla senza riscrivere il calcolo.
+- **Un corso senza domande** fa fallire la creazione dell'esame (`IllegalArgumentException`).
+- **Premi e penalità finali** (+5 conoscenza, +10 stress, +20 stress, CFU) non sono qui, ma nei service (vedi [Package Service](Package-Service)).
+
+---
+
+## `EsitoEsame`
+
+### A cosa serve
+Dice com'è andato un tentativo. Ha quattro valori:
+
+| Valore | Significato |
+|---|---|
+| `SUPERATO` | la prova è stata svolta e passata |
+| `NON_SUPERATO` | la prova è stata svolta ma non passata |
+| `NON_AMMESSO` | mancava la conoscenza richiesta |
+| `BLOCCATO_DA_STRESS` | stress troppo alto per l'esame finale |
+
+### Il metodo `isSvolto()`
+Distingue le prove **davvero sostenute** (superate o no) da quelle rifiutate in partenza. Serve a evitare effetti che non hanno senso: una prova non svolta non ricarica i relax e non fa scattare gli avvisi alla GUI.
+
+---
+
+## `RegoleDiAmmissione`
+
+### A cosa serve
+Raccoglie le regole che decidono **se lo studente può tentare una prova**:
+- `puoTentareProvaIntermedia`: conoscenza ≥ 50 (`SOGLIA_PROVA_INTERMEDIA`);
+- `puoTentareEsameFinale`: conoscenza ≥ 80 (`SOGLIA_ESAME_FINALE_CONOSCENZA`) e stress sotto 70;
+- `isStressCritico`: stress ≥ 70 (`SOGLIA_BLOCCO_ESAME`).
+
+### Perché sta in una classe a parte
+Queste regole **non appartengono allo studente**: lo studente descrive il proprio stato, non decide a cosa è ammesso. Tenerle qui separa lo *stato* dalla *politica*, e le soglie si cambiano in un posto solo. È una classe di utilità: costruttore privato e metodi statici.
+
+### Chi la usa
+Sia gli esami (nel passo di ammissione) sia la GUI (per mostrare quali luoghi e prove sono sbloccati), così la regola è identica ovunque.
+
+---
+
+## Flussi principali
+
+### Il giocatore risponde a una domanda di studio
+1. arriva la risposta a `Studente.rispondi`;
+2. `rispondi` controlla che corso, argomento e domanda siano coerenti;
+3. `Domanda.isCorretta` valuta la risposta;
+4. `assorbiCorretta` o `assorbiErrata` leggono i numeri dalla `Difficolta` della domanda;
+5. stress e conoscenza del corso cambiano, restando tra 0 e 100.
+
+### Il giocatore tenta l'esame finale
+1. viene creato un `EsameFinale`, che sceglie 5 domande preferendo le difficili;
+2. `sostieni` chiede a `RegoleDiAmmissione` se lo studente è ammesso;
+3. se no, restituisce `NON_AMMESSO` o `BLOCCATO_DA_STRESS` e **non cambia nulla**;
+4. se sì, corregge ogni risposta applicando gli effetti allo studente;
+5. confronta le risposte giuste con la soglia e restituisce `SUPERATO` o `NON_SUPERATO`.
+
+---
+
+## Principi SOLID nel package
+- **SRP**: lo stato (`Studente`) e le regole di ammissione (`RegoleDiAmmissione`) sono separati; la traduzione tra posizione e indice è in `DomandaMescolata`.
+- **OCP**: un nuovo livello di difficoltà è una riga in `Difficolta`; un nuovo tipo di esame è una sottoclasse di `Esame`.
+- **LSP**: `EsameIntermedio` ed `EsameFinale` sono usabili dove serve un `Esame`; `sostieni` è `final`, quindi non può essere alterato.
+- Il quadro completo è in [Principi SOLID](Principi-SOLID).
+
+## Estendibilità
+- **Aggiungere una difficoltà**: una riga nell'enum `Difficolta`, con i suoi numeri.
+- **Aggiungere un tipo di esame**: una sottoclasse di `Esame` che implementa `ammette`, `applicaCorretta`, `applicaErrata` e `superata`. Per usarlo nel gioco servono anche i metodi di creazione e di tentativo in `GameEngine` (oggi scritti per le due prove esistenti) e il collegamento in `GuiApp`.
+- **Cambiare le soglie di ammissione**: le costanti in `RegoleDiAmmissione`.
+- **Cambiare gli effetti delle risposte**: i numeri in `Difficolta`.
+
+Per l'elenco completo vedi [Estendibilità](Estendibilita).
+
