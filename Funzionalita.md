@@ -1,6 +1,6 @@
 # Funzionalità
 
-*La Torre degli Appelli* è un RPG con interfaccia JavaFX. Tutte le meccaniche ruotano attorno a:  **conoscenza** (per corso), **stress** e alla progressione verso i **CFU**.
+*La Torre degli Appelli* è un RPG con interfaccia JavaFX. Tutte le meccaniche ruotano attorno a tre elementi: la **conoscenza** (per corso), lo **stress** e la progressione verso i **CFU**.
 
 ## Schermata del titolo e accesso
 All'avvio compaiono il titolo e l'accesso, dove si può **iniziare una nuova partita** (nome, cognome, matricola) o **caricare** una partita salvata. Una partita è identificata dalla matricola: non si possono avere due nuove partite con la stessa matricola.
@@ -34,7 +34,25 @@ L'Università è la torre: un piano per corso, la laurea in cima.
 ![La torre dell'Università](images/torre.png)
 
 ## Stress e relax
-Lo stress alto (≥ 70) blocca l'esame finale. Per abbassarlo ci si rilassa nei luoghi di relax (**Sport** −20, **Uscita con amici** −15, **Videogiochi** −10). Ci si può rilassare al massimo **3 volte**; esauriti, tornano disponibili rispondendo a 3 domande di studio oppure svolgendo una prova o un esame. Con un indicatore di stress uguale a 0, non sarà possibile utilizzare i luoghi di relax.
+Lo stress alto (≥ 70) blocca l'esame finale. Per abbassarlo ci si rilassa nei luoghi di relax:
+
+| Attività | Effetto sullo stress |
+|---|---|
+| **Sport** | −20 |
+| **Uscita con amici** | −15 |
+| **Videogiochi** | −10 |
+
+Regole sui relax:
+- si può usare il relax **al massimo 3 volte**;
+- esauriti i relax, tornano disponibili rispondendo a 3 domande di studio oppure svolgendo una prova o un esame;
+- **con stress a 0 non si può usare nessun luogo di relax**.
 
 ## Salvataggio e completamento
 La partita si salva su file XML (stress, CFU, conoscenze per corso e corsi superati). Superati tutti gli esami finali compare il messaggio "**versione completata**". La **laurea** (180 CFU) resta un piano bloccato: i corsi di questa versione valgono 42 CFU in tutto, e le prossime versioni aggiungeranno nuovi corsi.
+
+## Funzionalità non presenti (sviluppi futuri)
+Non sono state implementate: 
+- musica di sottofondo;
+- pulsante di uscita nei vari menu;
+- più attività e mini-giochi nei luoghi di relax;
+- più corsi, per avvicinarsi ai 180 CFU della laurea.
