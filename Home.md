@@ -22,6 +22,7 @@ Il giocatore veste i panni di uno studente di Camerino: studia i corsi risponden
 - [Estendibilità](Estendibilita)
 - [Limiti Noti](Limiti-Noti)
 - [Uso dell'AI](Uso-dell-AI)
+- [Crediti e Licenze](Crediti-e-Licenze)
 
 
 ## Informazioni sul progetto
