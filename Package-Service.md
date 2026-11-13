@@ -154,7 +154,7 @@ Ogni fallimento è un'`AccessoNonRiuscitoException` con un **motivo**:
 | `SALVATAGGI_ILLEGGIBILI` | il file non si riesce a leggere |
 
 ### Perché un motivo e non un messaggio
-La GUI sceglie il testo da mostrare in base al motivo, senza interpretare stringhe. Il service non sa nulla di come viene mostrato l'errore. L'eccezione conserva anche la causa originale, utile per capire un problema reale.
+`SALVATAGGI_ILLEGGIBILI` nasce solo da una `PersistenzaException` del repository: un'altra eccezione (un bug) non viene trasformata in questo motivo e arriva com'è. La GUI sceglie il testo da mostrare in base al motivo, senza interpretare stringhe. Il service non sa nulla di come viene mostrato l'errore. L'eccezione conserva anche la causa originale, utile per capire un problema reale.
 
 ### Dipendenza
 `AccessoService` chiede nel costruttore un `ReadRepository`, non un `Repository`: legge i salvataggi ma non li scrive, quindi chiede solo ciò che gli serve (vedi [Package Persistence](Package-Persistence)). Non conosce l'XML, e infatti nei test gli si può passare un repository finto.

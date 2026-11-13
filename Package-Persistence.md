@@ -64,9 +64,10 @@ Un file con un corso senza CFU, una difficoltà inesistente o una domanda senza 
 ### Cosa succede se qualcosa va storto
 | Problema | Risultato |
 |---|---|
-| `corsi.xml` non trovato | `IllegalArgumentException` che indica la risorsa |
-| il file non rispetta lo schema | `IllegalArgumentException` con il messaggio dello schema |
-| altro errore di lettura | `RuntimeException` che indica il file |
+| `corsi.xml` o `corsi.xsd` non trovato | `PersistenzaException` che indica la risorsa |
+| il file non rispetta lo schema | `PersistenzaException` con il messaggio dello schema |
+| altro errore di lettura | `PersistenzaException` che indica il file |
+| un valore che lo schema ammette ma il dominio rifiuta | l'`IllegalArgumentException` del costruttore di dominio (`Corso`, `Domanda`...) |
 
 ### Dettagli da conoscere
 - Il caricamento avviene **una volta sola**, alla creazione dell'oggetto (in `GuiApp`, all'avvio). Un errore nel file impedisce al gioco di partire, ed è voluto: meglio fermarsi subito che giocare con dati sbagliati.
@@ -86,7 +87,7 @@ Salva e ricarica le partite su `salvataggio.xml`. Una partita è identificata da
 ### Come funziona la lettura
 1. **se il file non esiste**, restituisce una lista vuota (non è un errore): chi gioca per la prima volta non ha ancora salvato nulla;
 2. se esiste, lo legge e per ogni studente crea un `Studente` nuovo, poi ne ripristina stress, CFU, conoscenze e corsi superati;
-3. se il file è illeggibile, lancia una `RuntimeException`. `AccessoService` la trasforma nel motivo `SALVATAGGI_ILLEGGIBILI` (vedi [Package Service](Package-Service)).
+3. se il file non si legge, non è XML valido o contiene dati che `Studente` rifiuta (ad esempio uno stress che non è un numero), lancia una `PersistenzaException`. `AccessoService` la trasforma nel motivo `SALVATAGGI_ILLEGGIBILI` (vedi [Package Service](Package-Service)).
 
 Lo studente viene ricostruito con i **normali metodi pubblici** di `Studente`, come se si stesse giocando. Il dominio non ha un costruttore o un metodo speciale per la persistenza, e i valori ripristinati passano per gli stessi controlli (limiti 0-100, valori non negativi).
 
@@ -104,6 +105,9 @@ Se il gioco si chiude, o il computer si spegne, a metà scrittura, un file scrit
 - **Gli altri studenti non si perdono.** Salvare una partita non cancella quelle presenti nel file.
 - **Un file corrotto non viene sovrascritto.** Se la lettura iniziale fallisce, `save` lancia un'eccezione prima di scrivere qualsiasi cosa, quindi i dati restano com'erano.
 - **I vecchi salvataggi si caricano.** Un file scritto da una versione precedente (con la conoscenza come numero unico invece che per corso, o senza i corsi superati) si legge senza errori, trattando i dati mancanti come vuoti.
+
+### Perché un'eccezione con un tipo suo
+Entrambi i repository segnalano i problemi dei file con **`PersistenzaException`** e catturano solo le eccezioni che la lettura e la scrittura possono davvero lanciare (`IOException`, `SAXException`, `ParserConfigurationException`, `TransformerException`), non un generico `Exception`. Chi usa un repository (`AccessoService`, `MappaController`) cattura **solo** `PersistenzaException`: così un errore di programmazione, ad esempio una `NullPointerException`, non viene scambiato per "salvataggio illeggibile" e non resta nascosto dietro un messaggio sbagliato.
 
 ### Dove sta il file
 Il percorso è un parametro del costruttore. `GuiApp` usa `salvataggio.xml`, un percorso **relativo**: il file nasce nella cartella da cui si avvia il gioco, senza percorsi assoluti legati a un computer. Non è tracciato da git (vedi [Organizzazione dei Dati](Organizzazione-dei-Dati)).

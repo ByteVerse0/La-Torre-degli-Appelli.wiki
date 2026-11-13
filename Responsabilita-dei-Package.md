@@ -110,8 +110,8 @@ Di **mostrare il gioco e raccogliere le azioni del giocatore**, con JavaFX. Le s
 ### Cosa contiene
 - `GuiApp`: avvio e navigazione tra le schermate;
 - i controller in `gui.controller`, uno per schermata;
-- i componenti grafici: `SfondoIllustrato`, `SegnapostoLuogo`, `SegnapostoCorso`, `BarraStato`, `TestoContornato` e altri;
-- i supporti: `CaricatoreFxml`, `Schermata`, `Caratteri`, `Luogo`, `LuogoDiRelax`, `RegoleDelGioco`.
+- i componenti grafici: `SfondoIllustrato`, `SegnapostoLuogo`, `SegnapostoCorso` (con `IngrandimentoSegnaposto`), `PulsantiRisposta`, `BarraStato`, `TestoContornato` e altri;
+- i supporti: `CaricatoreFxml`, `Schermata`, `Caratteri`, `Luogo`, `LuogoDiRelax`, `RegoleDelGioco`, `TestiEsame`.
 
 ### Cosa NON fa
 Non contiene regole di gioco: per le azioni che cambiano la partita i controller chiamano `GameEngine`, e mostrano il risultato leggendo lo stato dello `Studente`.

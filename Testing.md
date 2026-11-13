@@ -15,7 +15,7 @@ Il report HTML si trova in `build/reports/tests/test/index.html`. I test girano 
 La scelta di fondo è testare **la logica di gioco** (dominio, service, persistenza) e non la grafica. Le regole sono infatti nei service e nel dominio, e non nei controller (vedi [Architettura](Architettura)): per questo si possono verificare senza aprire alcuna finestra.
 
 - **Nessun test avvia l'interfaccia grafica** e nessun file di test importa JavaFX.
-- Tre classi della GUI con un po' di logica sono testate: `FormattatoreDescrizione`, `RegoleDelGioco`, `LuogoDiRelax`. Le ultime due usano l'enum `Luogo`, che contiene un `Color` di JavaFX. È un semplice contenitore di colore e non richiede di avviare JavaFX, quindi i test restano veloci e senza finestre.
+- Quattro classi della GUI con un po' di logica sono testate: `FormattatoreDescrizione`, `TestiEsame`, `RegoleDelGioco`, `LuogoDiRelax`. Le ultime due usano l'enum `Luogo`, che contiene un `Color` di JavaFX. È un semplice contenitore di colore e non richiede di avviare JavaFX, quindi i test restano veloci e senza finestre.
 
 ## Cosa copre ogni gruppo di test
 
@@ -29,9 +29,9 @@ La scelta di fondo è testare **la logica di gioco** (dominio, service, persiste
 | **Relax** | `RelaxServiceTest`, `GameEngineRelaxTest` | limite di tre relax, stress già a zero, ricarica dopo una sessione di studio o una prova svolta |
 | **Coordinatore** | `GameEngineTest`, `GameEngineFactoryTest` | corsi registrati e ordine, rifiuto di corsi non registrati senza effetti, completamento della versione, CFU totali, stato di ogni corso (bloccato, prova, esame, superato), corsi senza domande mai tentabili |
 | **Avvisi alla GUI** | `GameEngineAscoltatoriTest` | chi viene avvisato e quando, segnale delle modifiche non salvate |
-| **Accesso** | `AccessoServiceTest` | matricola già usata, partita non trovata, spazi attorno alla matricola, salvataggi illeggibili |
-| **Persistenza** | `XmlStudenteRepositoryTest` | salva e ricarica uguale a prima; salvataggi di vecchi formati |
-| **Parti della GUI** | `FormattatoreDescrizioneTest`, `RegoleDelGiocoTest`, `LuogoDiRelaxTest` | formattazione delle descrizioni, testi delle regole letti dalle costanti, luoghi e attività di relax |
+| **Accesso** | `AccessoServiceTest` | matricola già usata, partita non trovata, spazi attorno alla matricola, salvataggi illeggibili, un bug del repository che non viene scambiato per salvataggi illeggibili |
+| **Persistenza** | `XmlStudenteRepositoryTest` | salva e ricarica uguale a prima; salvataggi di vecchi formati; un file che non è XML o con un numero scritto male dà `PersistenzaException` |
+| **Parti della GUI** | `FormattatoreDescrizioneTest`, `TestiEsameTest`, `RegoleDelGiocoTest`, `LuogoDiRelaxTest` | formattazione delle descrizioni, testi della schermata d'esame (riepilogo con il segno, CFU, ripasso), testi delle regole letti dalle costanti, luoghi e attività di relax |
 | **Integrazione** | `PartitaCompletaTest` | una partita intera sul vero `corsi.xml` |
 
 ## Le proprietà dei buoni test (A-TRIP)

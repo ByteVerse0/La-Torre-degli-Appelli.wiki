@@ -32,6 +32,8 @@ I controller **non contengono regole di gioco**: quanto stress e conoscenza camb
 - `SegnapostoLuogo` e `SegnapostoCorso` — i segnaposti su mappa e torre, con `Goccia` (il corpo) e `Lucchetto` (il simbolo "bloccato"); si posizionano e si ingrandiscono in frazioni dell'immagine, così restano giusti a ogni dimensione;
 - `BarraStato` — una barra con nome e numero (stress, CFU, conoscenza), eventualmente con il massimo ("12 / 180");
 - `TestoContornato` — una scritta con contorno, in stile fumetto, che scala con la finestra;
+- `IngrandimentoSegnaposto` — l'ingrandimento comune ai due segnaposti: segue l'immagine su cui stanno e, con un'animazione breve, il passaggio del mouse o la scelta, tenendo fermo lo stesso punto;
+- `PulsantiRisposta` — i pulsanti delle opzioni di una domanda, uguali nel quiz di studio e nelle prove d'esame;
 - `Variazione` — formatta una variazione con il segno ("+5", "−2");
 - `FormattatoreDescrizione` — riunisce in paragrafi le descrizioni spezzate a mano nel file dei corsi (classe di pura logica, testabile senza JavaFX).
 
@@ -39,6 +41,7 @@ I controller **non contengono regole di gioco**: quanto stress e conoscenza camb
 - `Caratteri` registra i font del gioco leggendone il nome dal file stesso; `FamigliaCarattere` è l'enum che permette di scegliere il font da FXML con una parola.
 - `Luogo` (enum) porta posizione, colore e un `Predicate<GameEngine>` che decide quando è disponibile: **OCP**, un nuovo luogo è una riga.
 - `LuogoDiRelax` (record) elenca i luoghi di relax con i loro testi e l'attività associata: aggiungerne uno è una riga.
+- `TestiEsame` compone le frasi della schermata di una prova (introduzione, titolo del risultato, riepilogo, CFU ottenuti, ripasso delle domande sbagliate) dai numeri che riceve: `EsameController` decide solo cosa mostrare in ogni fase. Come `RegoleDelGioco`, non importa JavaFX ed è testato.
 - `RegoleDelGioco` costruisce il testo del pop-up delle regole leggendo numeri e nomi dei luoghi **dalle costanti del gioco**, non riscrivendoli (così resta coerente se una regola cambia). Non importa JavaFX, ma usa `Luogo`, che contiene un `Color`: i test non devono avviare l'interfaccia, anche se toccano una classe di JavaFX.
 
 ## Il modello avvisa le viste

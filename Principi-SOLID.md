@@ -117,7 +117,9 @@ Il dominio e i service si possono usare e testare senza file e senza grafica. Ca
 # Altri principi applicati
 
 - **Incapsulamento.** `Studente` ha campi privati, restituisce collezioni in sola lettura e mantiene i valori nei limiti. I due metodi che applicano gli effetti di una risposta sono visibili solo dentro il package, e non pubblici, perché la GUI non deve chiamarli.
-- **Niente duplicazioni (DRY).** I numeri degli effetti di una risposta stanno in un punto solo, `Difficolta`; lo studio e l'esame finale li applicano con gli stessi due metodi, mentre la prova intermedia ne applica solo la parte sullo stress. Il testo delle regole mostrato al giocatore (`RegoleDelGioco`) legge le soglie dalle costanti, quindi non si disallinea se una regola cambia.
+- **Niente duplicazioni (DRY).** I numeri degli effetti di una risposta stanno in un punto solo, `Difficolta`; lo studio e l'esame finale li applicano con gli stessi due metodi, mentre la prova intermedia ne applica solo la parte sullo stress. Il testo delle regole mostrato al giocatore (`RegoleDelGioco`) legge le soglie dalle costanti, quindi non si disallinea se una regola cambia. Nella GUI, i pulsanti delle risposte di studio ed esame si creano in un punto solo (`PulsantiRisposta`), e i due segnaposti si ingrandiscono con la stessa classe (`IngrandimentoSegnaposto`).
+- **Errori con un tipo preciso.** I repository segnalano i problemi dei file con `PersistenzaException` e chi li usa cattura solo quella: un bug non viene scambiato per un salvataggio rovinato (vedi [Package Persistence](Package-Persistence)).
+- **Controller sottili.** `EsameController` decide cosa mostrare in ogni fase della prova; le frasi (introduzione, riepilogo, ripasso) le compone `TestiEsame`, che si testa senza aprire finestre.
 - **Fail-fast.** Dati sbagliati vengono rifiutati subito: i costruttori di `Studente`, `Corso`, `Argomento`, `Domanda` ed `Esame` validano, `corsi.xml` è controllato con uno schema prima di costruire oggetti.
 - **Niente numeri magici.** Soglie, penalità e limiti sono costanti con nome, nella classe che possiede la regola.
 
