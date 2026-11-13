@@ -45,7 +45,7 @@ Se un package interno dipendesse da uno esterno (per esempio il dominio dalla gr
 Del **contenuto e delle regole fondamentali** del gioco: lo studente e il suo stato, i corsi con argomenti e domande, gli esami e le condizioni per tentarli.
 
 ### Cosa contiene
-`Studente`, `Corso`, `Argomento`, `Domanda`, `Difficolta`, `DomandaMescolata`, `Esame`, `EsameIntermedio`, `EsameFinale`, `EsitoEsame`, `RegoleDiAmmissione`.
+`Studente`, `Corso`, `Argomento`, `Domanda`, `Difficolta`, `DomandaMescolata`, `Esame`, `EsameIntermedio`, `EsameFinale`, `EsitoEsame`, `StatoCorso`, `RegoleDiAmmissione`.
 
 ### Cosa NON fa
 Non sa come vengono mostrati i dati né dove vengono salvati. Non coordina una partita: quello è dei service.

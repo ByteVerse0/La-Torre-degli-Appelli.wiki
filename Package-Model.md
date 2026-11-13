@@ -12,7 +12,7 @@ Le classi si dividono in tre gruppi.
 |---|---|---|
 | **Il giocatore** | `Studente` | Tiene lo stato (stress, CFU, conoscenza, corsi superati) |
 | **I contenuti** | `Corso`, `Argomento`, `Domanda`, `Difficolta`, `DomandaMescolata` | Ciò che il giocatore studia e a cui risponde |
-| **Le prove** | `Esame`, `EsameIntermedio`, `EsameFinale`, `EsitoEsame`, `RegoleDiAmmissione` | Come si svolge una prova e chi può tentarla |
+| **Le prove** | `Esame`, `EsameIntermedio`, `EsameFinale`, `EsitoEsame`, `StatoCorso`, `RegoleDiAmmissione` | Come si svolge una prova, chi può tentarla e a che punto è lo studente in un corso |
 
 I contenuti sono strutturati ad albero: un `Corso` contiene `Argomento`, che contengono `Domanda`.
 
@@ -165,13 +165,31 @@ Distingue le prove **davvero sostenute** (superate o no) da quelle rifiutate in 
 Raccoglie le regole che decidono **se lo studente può tentare una prova**:
 - `puoTentareProvaIntermedia`: conoscenza ≥ 50 (`SOGLIA_PROVA_INTERMEDIA`);
 - `puoTentareEsameFinale`: conoscenza ≥ 80 (`SOGLIA_ESAME_FINALE_CONOSCENZA`) e stress sotto 70;
-- `isStressCritico`: stress ≥ 70 (`SOGLIA_BLOCCO_ESAME`).
+- `isStressCritico`: stress ≥ 70 (`SOGLIA_BLOCCO_ESAME`);
+- `motivoDelRifiutoAllEsameFinale`: perché lo studente non può tentare l'esame finale. Se lo stress è critico **prevale il blocco da stress** (`BLOCCATO_DA_STRESS`), altrimenti manca la conoscenza (`NON_AMMESSO`).
 
 ### Perché sta in una classe a parte
 Queste regole **non appartengono allo studente**: lo studente descrive il proprio stato, non decide a cosa è ammesso. Tenerle qui separa lo *stato* dalla *politica*, e le soglie si cambiano in un posto solo. È una classe di utilità: costruttore privato e metodi statici.
 
 ### Chi la usa
-Sia gli esami (nel passo di ammissione) sia la GUI (per mostrare quali luoghi e prove sono sbloccati), così la regola è identica ovunque.
+Gli esami (nel passo di ammissione: `EsameFinale.motivoDelRifiuto` usa `motivoDelRifiutoAllEsameFinale`) e il `GameEngine`, che la offre alla GUI con `statoDelCorso`, `puoTentare…` e `motivoDelRifiutoAllEsameFinale`. La GUI non chiama queste regole da sola: le chiede al motore, così la regola è scritta in un posto solo e la schermata dice sempre la stessa cosa che poi dirà l'esame.
+
+---
+
+## `StatoCorso`
+
+### A cosa serve
+Dice a che punto è lo studente in un corso. Ha quattro valori:
+
+| Valore | Significato |
+|---|---|
+| `BLOCCATO` | non ha ancora la conoscenza per la prova intermedia |
+| `PROVA` | può tentare la prova intermedia, ma non ancora l'esame finale |
+| `ESAME` | può tentare l'esame finale |
+| `SUPERATO` | ha già superato l'esame finale |
+
+### Perché sta nel model
+Decidere lo stato di un corso è una **regola di gioco**, non una scelta grafica. Lo calcola `GameEngine.statoDelCorso` con le `RegoleDiAmmissione`; la GUI (`SegnapostoCorso`) sceglie solo il colore e il simbolo di ogni stato. Prima questo calcolo stava nel controller dell'Università.
 
 ---
 

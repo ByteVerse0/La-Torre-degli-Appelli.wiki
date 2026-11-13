@@ -23,11 +23,11 @@ La scelta di fondo è testare **la logica di gioco** (dominio, service, persiste
 |---|---|---|
 | **Studente e conoscenza** | `StudenteConoscenzaTest` | la conoscenza è per corso e non supera il massimo; quantità negative e nomi vuoti sono rifiutati; rispondere con un argomento o una domanda di un altro corso lancia un'eccezione |
 | **Domande** | `DomandaTest`, `DomandaMescolataTest`, `ArgomentoTest` | traduzione tra posizione a schermo e indice originale, ordine ripetibile con lo stesso `Random`, validazione dei dati |
-| **Ammissione** | `AmmissioneEsameTest`, `RegoleDiAmmissioneTest`, `CorretteNecessarieTest` | soglie esatte (conoscenza 50 e 80, stress 70), blocco da stress, ammissione solo nel corso studiato, numero di corrette necessarie |
+| **Ammissione** | `AmmissioneEsameTest`, `RegoleDiAmmissioneTest`, `CorretteNecessarieTest` | soglie esatte (conoscenza 50 e 80, stress 70), blocco da stress, il blocco da stress che prevale sulla conoscenza mancante, ammissione solo nel corso studiato, numero di corrette necessarie |
 | **Esami** | `EsameServiceTest` | CFU assegnati una volta sola, nessun CFU se bocciati o non ammessi, corsi superati in una partita precedente |
 | **Studio** | `StudioServiceTest` | tre domande per sessione, domande diverse e dell'argomento giusto, tutte se sono poche, sessione vuota se non ce ne sono |
 | **Relax** | `RelaxServiceTest`, `GameEngineRelaxTest` | limite di tre relax, stress già a zero, ricarica dopo una sessione di studio o una prova svolta |
-| **Coordinatore** | `GameEngineTest`, `GameEngineFactoryTest` | corsi registrati e ordine, rifiuto di corsi non registrati senza effetti, completamento della versione, CFU totali |
+| **Coordinatore** | `GameEngineTest`, `GameEngineFactoryTest` | corsi registrati e ordine, rifiuto di corsi non registrati senza effetti, completamento della versione, CFU totali, stato di ogni corso (bloccato, prova, esame, superato), corsi senza domande mai tentabili |
 | **Avvisi alla GUI** | `GameEngineAscoltatoriTest` | chi viene avvisato e quando, segnale delle modifiche non salvate |
 | **Accesso** | `AccessoServiceTest` | matricola già usata, partita non trovata, spazi attorno alla matricola, salvataggi illeggibili |
 | **Persistenza** | `XmlStudenteRepositoryTest` | salva e ricarica uguale a prima; salvataggi di vecchi formati |

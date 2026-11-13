@@ -38,6 +38,9 @@ Lo `Studente` che sta giocando, i `Corso` registrati (nell'ordine in cui sono st
   - `rilassati`: il giocatore fa un'attività di relax.
 - **Domande sullo stato**, che non cambiano nulla:
   - `corsiConProvaDisponibile`, `corsiConEsameDisponibile`: quali corsi il giocatore può affrontare adesso;
+  - `puoTentareLaProvaIntermedia`, `puoTentareLEsameFinale`: se il giocatore può affrontare adesso una prova di un corso (il corso deve avere domande e valgono le `RegoleDiAmmissione`);
+  - `motivoDelRifiutoAllEsameFinale`: perché un esame finale è precluso (`BLOCCATO_DA_STRESS` o `NON_AMMESSO`), con la stessa regola che usa l'esame;
+  - `statoDelCorso`: lo `StatoCorso` di un corso (bloccato, prova, esame, superato), che la GUI mostra con i colori dei segnaposti;
   - `puoRilassarsi`, `haEsauritoIRelax`: se il relax è possibile;
   - `isCorsoSuperato`, `haCompletatoTuttiICorsi`, `cfuTotaliDeiCorsi`: a che punto è il giocatore.
 - **Osservatori**: `aggiungiAscoltatore`, `rimuoviAscoltatore`.
