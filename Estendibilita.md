@@ -26,6 +26,9 @@ Una riga nell'enum `Luogo` (nel [Package GUI](Package-GUI)), con posizione, colo
 ## Aggiungere un tipo di esame
 Una sottoclasse di `Esame` (nel [Package Model](Package-Model)) che implementa gli *hook* (`ammette`, `applicaCorretta`, `applicaErrata`, `superata`). Il flusso (`sostieni`, `final`) non va toccato: è il **Template Method**. Per usarlo nel gioco servono anche i metodi di creazione e di tentativo in `GameEngine` (oggi scritti per le due prove esistenti, `creaProvaIntermedia`/`tentaProvaIntermedia` e `creaEsameFinale`/`tentaEsameFinale`) e il collegamento in `GuiApp`.
 
+## Cambiare la soglia di superamento di una sola prova
+La costante `QUOTA_SUPERAMENTO` della prova (`EsameIntermedio` o `EsameFinale`). Le due soglie oggi sono uguali, ma ogni prova ha la sua di proposito: cambiarne una non tocca l'altra, e la GUI si adegua da sola perché legge `corretteNecessarie()`.
+
 ## Cambiare la persistenza (JSON, database, ...)
 Una nuova implementazione di `Repository`/`ReadRepository` (nel [Package Persistence](Package-Persistence)). I service dipendono dalle interfacce, quindi non cambiano: l'unico punto da aggiornare è `GuiApp`, dove si sceglie l'implementazione concreta.
 

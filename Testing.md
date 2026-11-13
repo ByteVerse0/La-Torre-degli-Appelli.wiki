@@ -21,9 +21,9 @@ La scelta di fondo è testare **la logica di gioco** (dominio, service, persiste
 
 | Area | Classi di test | Cosa verificano |
 |---|---|---|
-| **Studente e conoscenza** | `StudenteConoscenzaTest` | la conoscenza è per corso e non supera il massimo; quantità negative e nomi vuoti sono rifiutati; rispondere con un argomento o una domanda di un altro corso lancia un'eccezione |
+| **Studente e conoscenza** | `StudenteConoscenzaTest` | la conoscenza è per corso e non supera il massimo; i metodi con il `Corso` e quelli con il nome parlano dello stesso stato; quantità negative e nomi vuoti sono rifiutati; rispondere con un argomento o una domanda di un altro corso lancia un'eccezione |
 | **Domande** | `DomandaTest`, `DomandaMescolataTest`, `ArgomentoTest` | traduzione tra posizione a schermo e indice originale, ordine ripetibile con lo stesso `Random`, validazione dei dati |
-| **Ammissione** | `AmmissioneEsameTest`, `RegoleDiAmmissioneTest`, `CorretteNecessarieTest` | soglie esatte (conoscenza 50 e 80, stress 70), blocco da stress, il blocco da stress che prevale sulla conoscenza mancante, ammissione solo nel corso studiato, numero di corrette necessarie |
+| **Ammissione e risultato** | `AmmissioneEsameTest`, `RegoleDiAmmissioneTest`, `CorretteNecessarieTest`, `RisultatoEsameTest` | soglie esatte (conoscenza 50 e 80, stress 70), blocco da stress, il blocco da stress che prevale sulla conoscenza mancante, ammissione solo nel corso studiato, numero di corrette necessarie, risultato di una prova (risposte giuste, necessarie, domande sbagliate in ordine) |
 | **Esami** | `EsameServiceTest` | CFU assegnati una volta sola, nessun CFU se bocciati o non ammessi, corsi superati in una partita precedente |
 | **Studio** | `StudioServiceTest` | tre domande per sessione, domande diverse e dell'argomento giusto, tutte se sono poche, sessione vuota se non ce ne sono |
 | **Relax** | `RelaxServiceTest`, `GameEngineRelaxTest` | limite di tre relax, stress già a zero, ricarica dopo una sessione di studio o una prova svolta |

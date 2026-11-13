@@ -73,7 +73,7 @@ Una sottoclasse deve poter essere usata **al posto della classe madre** senza so
 Quando la GUI passa un `Esame` a `EsameController`, non sa di quale tipo sia: il comportamento è sempre quello del contratto.
 
 ### Vantaggi
-La struttura garantisce l'**ordine dei passi**: ogni prova controlla l'ammissione, corregge e restituisce un `EsitoEsame` allo stesso modo, e nessuna sottoclasse può cambiarlo. Cosa succede dentro ogni passo (chi è ammesso, l'effetto di ogni risposta, quante ne servono) lo decide la sottoclasse, quindi rispettare il contratto resta una responsabilità di chi la scrive.
+La struttura garantisce l'**ordine dei passi**: ogni prova controlla l'ammissione, corregge e restituisce un `RisultatoEsame` allo stesso modo, e nessuna sottoclasse può cambiarlo. Cosa succede dentro ogni passo (chi è ammesso, l'effetto di ogni risposta, quante ne servono) lo decide la sottoclasse, quindi rispettare il contratto resta una responsabilità di chi la scrive.
 
 ### Dettaglio
 `EsameFinale` ridefinisce `motivoDelRifiuto` per distinguere "stress troppo alto" da "conoscenza insufficiente". È una variazione prevista dal contratto, perché il risultato resta un `EsitoEsame` valido.
@@ -119,7 +119,9 @@ Il dominio e i service si possono usare e testare senza file e senza grafica. Ca
 - **Incapsulamento.** `Studente` ha campi privati, restituisce collezioni in sola lettura e mantiene i valori nei limiti. I due metodi che applicano gli effetti di una risposta sono visibili solo dentro il package, e non pubblici, perché la GUI non deve chiamarli.
 - **Niente duplicazioni (DRY).** I numeri degli effetti di una risposta stanno in un punto solo, `Difficolta`; lo studio e l'esame finale li applicano con gli stessi due metodi, mentre la prova intermedia ne applica solo la parte sullo stress. Il testo delle regole mostrato al giocatore (`RegoleDelGioco`) legge le soglie dalle costanti, quindi non si disallinea se una regola cambia. Nella GUI, i pulsanti delle risposte di studio ed esame si creano in un punto solo (`PulsantiRisposta`), e i due segnaposti si ingrandiscono con la stessa classe (`IngrandimentoSegnaposto`).
 - **Errori con un tipo preciso.** I repository segnalano i problemi dei file con `PersistenzaException` e chi li usa cattura solo quella: un bug non viene scambiato per un salvataggio rovinato (vedi [Package Persistence](Package-Persistence)).
-- **Controller sottili.** `EsameController` decide cosa mostrare in ogni fase della prova; le frasi (introduzione, riepilogo, ripasso) le compone `TestiEsame`, che si testa senza aprire finestre.
+- **Controller sottili.** `EsameController` decide cosa mostrare in ogni fase della prova; le frasi (introduzione, riepilogo, ripasso) le compone `TestiEsame`, che si testa senza aprire finestre, e i numeri della correzione arrivano dal `RisultatoEsame`: la prova si corregge in un posto solo.
+- **Codice che si legge come prosa, con i tipi giusti.** Il gioco chiede `studente.conoscenzaIn(corso)` e `studente.haSuperato(corso)`, non `getConoscenza(corso.getNome())`: si legge come una frase, e passare per sbaglio il nome di un argomento non compila.
+- **Uguale non vuol dire duplicato.** La prova intermedia e l'esame finale hanno oggi la stessa soglia di superamento (60%), ma ognuna la tiene nella sua classe: è una decisione di ciascuna prova e potrà cambiare per una sola (vedi [Package Model](Package-Model)).
 - **Fail-fast.** Dati sbagliati vengono rifiutati subito: i costruttori di `Studente`, `Corso`, `Argomento`, `Domanda` ed `Esame` validano, `corsi.xml` è controllato con uno schema prima di costruire oggetti.
 - **Niente numeri magici.** Soglie, penalità e limiti sono costanti con nome, nella classe che possiede la regola.
 

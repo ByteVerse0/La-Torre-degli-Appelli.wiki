@@ -12,7 +12,7 @@ Le classi si dividono in tre gruppi.
 |---|---|---|
 | **Il giocatore** | `Studente` | Tiene lo stato (stress, CFU, conoscenza, corsi superati) |
 | **I contenuti** | `Corso`, `Argomento`, `Domanda`, `Difficolta`, `DomandaMescolata` | Ciò che il giocatore studia e a cui risponde |
-| **Le prove** | `Esame`, `EsameIntermedio`, `EsameFinale`, `EsitoEsame`, `StatoCorso`, `RegoleDiAmmissione` | Come si svolge una prova, chi può tentarla e a che punto è lo studente in un corso |
+| **Le prove** | `Esame`, `EsameIntermedio`, `EsameFinale`, `EsitoEsame`, `RisultatoEsame`, `StatoCorso`, `RegoleDiAmmissione` | Come si svolge una prova, chi può tentarla e a che punto è lo studente in un corso |
 
 I contenuti sono strutturati ad albero: un `Corso` contiene `Argomento`, che contengono `Domanda`.
 
@@ -34,11 +34,12 @@ Lo stato di una partita è tutto qui, quindi è la classe che va protetta di pi�
 - **non regala le sue collezioni**: `getConoscenze` e `getCorsiSuperati` restituiscono viste in sola lettura. Chi le riceve non può modificarle e creare uno stato incoerente;
 - **rifiuta quantità negative**: per togliere stress si usa `riduciStress`, non un `aumentaStress` negativo.
 
-Conoscenza e corsi superati sono indicizzati per **nome del corso**, non per oggetto `Corso`. Lo studente non dipende dai corsi caricati: il suo stato si salva e si ricarica senza dover ricostruire i corsi.
+Dentro, conoscenza e corsi superati sono indicizzati per **nome del corso**: lo stato si salva e si ricarica senza dover ricostruire i corsi. Fuori, il gioco parla di **corsi**, non di nomi: `studente.conoscenzaIn(corso)` invece di `studente.getConoscenza(corso.getNome())`. Si legge come una frase e il compilatore controlla il tipo: un nome qualunque (ad esempio quello di un argomento) non si può passare per sbaglio. Le versioni per nome restano solo per il salvataggio, che dei corsi conosce solo il nome.
 
 ### Cosa offre
-- operazioni sullo stato: `aumentaStress`, `riduciStress`, `aumentaConoscenza`, `aggiungiCfu`, `registraCorsoSuperato`;
-- domande sullo stato: `getStress`, `getCfu`, `getConoscenza(corso)`, `haSuperato(corso)`;
+- operazioni sullo stato: `aumentaStress`, `riduciStress`, `aumentaConoscenzaIn(corso, quantità)`, `aggiungiCfu`, `registraCorsoSuperato(corso)`;
+- domande sullo stato: `getStress`, `getCfu`, `conoscenzaIn(corso)`, `haSuperato(corso)`;
+- le stesse per nome del corso (`getConoscenza`, `aumentaConoscenza`, `haSuperato`, `registraCorsoSuperato` con una `String`), usate da `XmlStudenteRepository`;
 - `rispondi`: il giocatore risponde a una domanda di studio.
 
 ### Come funziona `rispondi`
@@ -113,7 +114,7 @@ Se le opzioni sono mescolate, la posizione scelta a schermo non coincide più co
 Rappresentano le due prove del gioco. `Esame` definisce **come si svolge una prova**, uguale per entrambe. `EsameIntermedio` ed `EsameFinale` stabiliscono i dettagli che le distinguono.
 
 ### Perché una classe astratta
-Il percorso di una prova è sempre lo stesso: si controlla l'ammissione, si correggono le risposte aggiornando lo studente, si restituisce l'esito. Cambiano i dettagli: chi è ammesso, cosa succede a ogni risposta, quante servono per passare. Si usa il pattern **Template Method**: `sostieni` fissa l'ordine dei passi ed è `final`, quindi nessuna sottoclasse può cambiarlo. Le sottoclassi riempiono solo i "buchi" (*hook*).
+Il percorso di una prova è sempre lo stesso: si controlla l'ammissione, si correggono le risposte aggiornando lo studente, si restituisce il risultato. Cambiano i dettagli: chi è ammesso, cosa succede a ogni risposta, quante servono per passare. Si usa il pattern **Template Method**: `sostieni` fissa l'ordine dei passi ed è `final`, quindi nessuna sottoclasse può cambiarlo. Le sottoclassi riempiono solo i "buchi" (*hook*).
 
 ### Come funziona `sostieni`
 1. controlla che studente e risposte non siano nulli;
@@ -121,7 +122,7 @@ Il percorso di una prova è sempre lo stesso: si controlla l'ammissione, si corr
 3. controlla che il numero di risposte sia quello delle domande;
 4. per ogni risposta chiede alla sottoclasse di applicare l'effetto (`applicaCorretta` o `applicaErrata`);
 5. chiede alla sottoclasse se il numero di risposte giuste basta (`superata`);
-6. restituisce `SUPERATO` o `NON_SUPERATO`.
+6. restituisce un `RisultatoEsame`: `SUPERATO` o `NON_SUPERATO`, con i numeri della correzione.
 
 ### Le due prove a confronto
 
@@ -135,10 +136,29 @@ Il percorso di una prova è sempre lo stesso: si controlla l'ammissione, si corr
 
 ### Dettagli da conoscere
 - **Un esame è immutabile.** Le domande vengono scelte alla creazione e non cambiano più. Ogni nuovo tentativo richiede un nuovo esame, con domande nuove.
-- **La soglia di superamento è il 60%** delle domande, arrotondato per eccesso: 2 su 3, 3 su 5.
+- **La soglia di superamento oggi è il 60%** delle domande per entrambe, arrotondato per eccesso: 2 su 3, 3 su 5. È **uguale ma separata di proposito**: ogni prova ha la sua costante `QUOTA_SUPERAMENTO` e il suo `superata`, perché la soglia è una scelta di quella prova. In futuro si potrà rendere più difficile l'esame finale senza toccare la prova intermedia. Non è una duplicazione da togliere: è un punto previsto del Template Method.
 - **`corretteNecessarie()`** calcola quante corrette servono usando la stessa regola che decide l'esito. La GUI può mostrarla senza riscrivere il calcolo.
 - **Un corso senza domande** fa fallire la creazione dell'esame (`IllegalArgumentException`).
 - **Premi e penalità finali** (+5 conoscenza, +10 stress, +20 stress, CFU) non sono qui, ma nei service (vedi [Package Service](Package-Service)).
+
+---
+
+## `RisultatoEsame`
+
+### A cosa serve
+È ciò che restituisce `sostieni`: l'**esito** e i **numeri della correzione** che lo hanno deciso.
+
+| Campo | Significato |
+|---|---|
+| `esito` | l'`EsitoEsame` del tentativo |
+| `corrette` | quante risposte erano giuste |
+| `necessarie` | quante ne servivano per superare la prova |
+| `sbagliate` | le domande a cui si è risposto male, nell'ordine della prova |
+
+Per una prova rifiutata in partenza `corrette` è 0 e `sbagliate` è vuota.
+
+### Perché esiste
+La correzione la fa **solo l'esame**. Prima `sostieni` contava le risposte giuste e poi restituiva solo l'esito, così la GUI doveva ricorreggere le risposte per scrivere "3 corrette su 5" e per il ripasso. Con due correzioni, un cambio delle regole in `Esame` avrebbe potuto far scrivere allo schermo "3 corrette, ne servivano 3" sotto "NON SUPERATO". Ora la schermata mostra i numeri che riceve.
 
 ---
 
@@ -207,7 +227,7 @@ Decidere lo stato di un corso è una **regola di gioco**, non una scelta grafica
 2. `sostieni` chiede a `RegoleDiAmmissione` se lo studente è ammesso;
 3. se no, restituisce `NON_AMMESSO` o `BLOCCATO_DA_STRESS` e **non cambia nulla**;
 4. se sì, corregge ogni risposta applicando gli effetti allo studente;
-5. confronta le risposte giuste con la soglia e restituisce `SUPERATO` o `NON_SUPERATO`.
+5. confronta le risposte giuste con la soglia e restituisce un `RisultatoEsame` con `SUPERATO` o `NON_SUPERATO`, le risposte giuste e le domande sbagliate.
 
 ---
 

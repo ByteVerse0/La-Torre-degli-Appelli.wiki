@@ -11,7 +11,7 @@ it.unicam.cs.mpgc.rpg129063
 └── gui           JavaFX; gui.controller = controller delle schermate
 ```
 
-- **model** — `Studente`, `Corso`, `Argomento`, `Domanda` (+ enum `Difficolta`), `DomandaMescolata`, `Esame` con `EsameIntermedio`/`EsameFinale`, `EsitoEsame`, `StatoCorso`, `RegoleDiAmmissione`.
+- **model** — `Studente`, `Corso`, `Argomento`, `Domanda` (+ enum `Difficolta`), `DomandaMescolata`, `Esame` con `EsameIntermedio`/`EsameFinale`, `EsitoEsame`, `RisultatoEsame`, `StatoCorso`, `RegoleDiAmmissione`.
 - **relax** — l'interfaccia `AttivitaRelax` e le strategie `Sport`, `UscitaConAmici`, `Videogiochi`.
 - **service** — `GameEngine`, `VerificaService`, `EsameService`, `StudioService`, `RelaxService`, `AccessoService`, la factory `GameEngineFactory` e l'osservatore `AscoltatoreDiPartita`.
 - **persistence** — le astrazioni `ReadRepository`/`Repository` e le implementazioni `XmlCorsoRepository` (sola lettura, validata con XSD) e `XmlStudenteRepository` (lettura/scrittura).

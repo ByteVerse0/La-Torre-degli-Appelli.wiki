@@ -34,7 +34,7 @@ Lo `Studente` che sta giocando, i `Corso` registrati (nell'ordine in cui sono st
 ### Cosa offre
 - **Azioni**, che cambiano la partita:
   - `studia`: il giocatore risponde a una domanda di studio;
-  - `creaProvaIntermedia` / `tentaProvaIntermedia` e `creaEsameFinale` / `tentaEsameFinale`: preparano una prova nuova e ne correggono le risposte;
+  - `creaProvaIntermedia` / `tentaProvaIntermedia` e `creaEsameFinale` / `tentaEsameFinale`: preparano una prova nuova e ne correggono le risposte, restituendo un `RisultatoEsame`;
   - `rilassati`: il giocatore fa un'attività di relax.
 - **Domande sullo stato**, che non cambiano nulla:
   - `corsiConProvaDisponibile`, `corsiConEsameDisponibile`: quali corsi il giocatore può affrontare adesso;
@@ -73,8 +73,8 @@ Non sa quanto stress toglie una risposta, né quando un esame è superato, né q
 Applica le **conseguenze di una prova intermedia** dopo che è stata corretta.
 
 ### Come funziona
-1. chiede all'esame di correggersi (`Esame.sostieni`), che aggiorna già lo stress risposta per risposta;
-2. guarda l'esito:
+1. chiede all'esame di correggersi (`Esame.sostieni`), che aggiorna già lo stress risposta per risposta e restituisce un `RisultatoEsame`;
+2. guarda l'esito del risultato, e poi lo restituisce com'è:
    - **superata** → +5 di conoscenza nel corso;
    - **non superata** → +10 di stress;
    - **non svolta** → non fa nulla.
@@ -183,7 +183,7 @@ Interfaccia con un solo metodo, `partitaCambiata()`. Chi la implementa viene avv
 2. `EsameController` pone le domande e raccoglie le risposte; alla consegna chiama l'azione data da `GuiApp`, cioè `GameEngine.tentaEsameFinale`, che passa le risposte a `EsameService`;
 3. `EsameService` fa correggere l'esame, che controlla anche l'ammissione. Se superato assegna i CFU (una volta sola), se no aggiunge 20 di stress;
 4. se l'esame è stato svolto, `GameEngine` ricarica i relax (se erano esauriti) e avvisa gli osservatori;
-5. il controller riceve l'esito e mostra il risultato.
+5. il controller riceve il `RisultatoEsame` e mostra esito, risposte giuste e ripasso delle sbagliate, senza ricorreggere.
 
 ### Il giocatore si rilassa
 1. `RelaxController` chiama `GameEngine.rilassati(attività)`;
