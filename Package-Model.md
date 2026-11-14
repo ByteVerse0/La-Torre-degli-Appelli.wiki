@@ -63,7 +63,8 @@ Due studenti sono lo stesso se hanno la stessa **matricola** (`equals` e `hashCo
 
 ### Come funzionano
 Sono contenitori: ognuno ha una lista (di argomenti o di domande) che si riempie quando viene caricato `corsi.xml`. Le liste sono esposte **in sola lettura**.
-- `Corso.haDomande()` dice se almeno un argomento ha domande: serve a rifiutare un esame su un corso vuoto.
+- `Corso.tutteLeDomande()` restituisce le domande di tutti gli argomenti, argomento dopo argomento: le due prove ci scelgono le loro, senza ripetere ognuna lo stesso codice.
+- `Corso.haDomande()` dice se il corso ha almeno una domanda: serve a rifiutare un esame su un corso vuoto.
 - `Corso` ha `equals` e `hashCode` sul **nome**, perché viene usato in insiemi e come identificatore.
 
 ### Cosa non fanno
@@ -138,7 +139,8 @@ Il percorso di una prova è sempre lo stesso: si controlla l'ammissione, si corr
 - **Un esame è immutabile.** Le domande vengono scelte alla creazione e non cambiano più. Ogni nuovo tentativo richiede un nuovo esame, con domande nuove.
 - **La soglia di superamento oggi è il 60%** delle domande per entrambe, arrotondato per eccesso: 2 su 3, 3 su 5. È **uguale ma separata di proposito**: ogni prova ha la sua costante `QUOTA_SUPERAMENTO` e il suo `superata`, perché la soglia è una scelta di quella prova. In futuro si potrà rendere più difficile l'esame finale senza toccare la prova intermedia. Non è una duplicazione da togliere: è un punto previsto del Template Method.
 - **`corretteNecessarie()`** calcola quante corrette servono usando la stessa regola che decide l'esito. La GUI può mostrarla senza riscrivere il calcolo.
-- **Un corso senza domande** fa fallire la creazione dell'esame (`IllegalArgumentException`).
+- **Un corso senza domande, o nullo,** fa fallire la creazione dell'esame (`IllegalArgumentException`). Il corso nullo si controlla in `Esame.domandeMescolate`, perché le domande si scelgono prima di chiamare il costruttore di `Esame`.
+- **Le domande si scelgono a caso, ma in modo ripetibile nei test.** Ogni prova ha un secondo costruttore che riceve un `Random`, come `DomandaMescolata` e `StudioService`: con lo stesso generatore sceglie le stesse domande. `Esame.domandeMescolate` mescola tutte le domande del corso; la prova intermedia prende le prime 3, l'esame finale le ordina per difficoltà e prende le prime 5.
 - **Premi e penalità finali** (+5 conoscenza, +10 stress, +20 stress, CFU) non sono qui, ma nei service (vedi [Package Service](Package-Service)).
 
 ---

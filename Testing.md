@@ -22,7 +22,7 @@ La scelta di fondo è testare **la logica di gioco** (dominio, service, persiste
 | Area | Classi di test | Cosa verificano |
 |---|---|---|
 | **Studente e conoscenza** | `StudenteConoscenzaTest` | la conoscenza è per corso e non supera il massimo; i metodi con il `Corso` e quelli con il nome parlano dello stesso stato; quantità negative e nomi vuoti sono rifiutati; rispondere con un argomento o una domanda di un altro corso lancia un'eccezione |
-| **Domande** | `DomandaTest`, `DomandaMescolataTest`, `ArgomentoTest` | traduzione tra posizione a schermo e indice originale, ordine ripetibile con lo stesso `Random`, validazione dei dati |
+| **Domande** | `DomandaTest`, `DomandaMescolataTest`, `ArgomentoTest`, `CorsoTest`, `SceltaDomandeEsameTest` | traduzione tra posizione a schermo e indice originale, ordine ripetibile con lo stesso `Random`, validazione dei dati, tutte le domande di un corso, domande delle prove scelte in modo ripetibile (le difficili per l'esame finale), corso nullo rifiutato |
 | **Ammissione e risultato** | `AmmissioneEsameTest`, `RegoleDiAmmissioneTest`, `CorretteNecessarieTest`, `RisultatoEsameTest` | soglie esatte (conoscenza 50 e 80, stress 70), blocco da stress, il blocco da stress che prevale sulla conoscenza mancante, ammissione solo nel corso studiato, numero di corrette necessarie, risultato di una prova (risposte giuste, necessarie, domande sbagliate in ordine) |
 | **Esami** | `EsameServiceTest` | CFU assegnati una volta sola, nessun CFU se bocciati o non ammessi, corsi superati in una partita precedente |
 | **Studio** | `StudioServiceTest` | tre domande per sessione, domande diverse e dell'argomento giusto, tutte se sono poche, sessione vuota se non ce ne sono |
@@ -40,7 +40,7 @@ La scelta di fondo è testare **la logica di gioco** (dominio, service, persiste
 
 **Esaustivi (thorough).** Oltre al caso normale si provano i **casi limite**. Per esempio `AmmissioneEsameTest` verifica sia "conoscenza una sotto la soglia: non ammesso" sia "esattamente alla soglia: ammesso", e `RegoleDiAmmissioneTest` prova lo stress un punto sotto la soglia e alla soglia. `RelaxServiceTest` prova anche cosa succede se lo stress arriva a zero prima dei tre relax.
 
-**Ripetibili (repeatable).** Il risultato non dipende dal caso. Dove il gioco usa la casualità (sessioni di studio, ordine delle opzioni) il generatore si può passare dall'esterno: `StudioService(Random)` e `DomandaMescolata(Domanda, Random)`. Con lo stesso generatore il risultato è lo stesso. Ogni test ricostruisce i propri oggetti, quindi l'ordine di esecuzione non conta. I test sui file usano una cartella temporanea (`@TempDir`) che sparisce a fine test.
+**Ripetibili (repeatable).** Il risultato non dipende dal caso. Dove il gioco usa la casualità (sessioni di studio, ordine delle opzioni) il generatore si può passare dall'esterno: `StudioService(Random)`, `DomandaMescolata(Domanda, Random)`, `EsameIntermedio(Corso, Random)` ed `EsameFinale(Corso, Random)`. Con lo stesso generatore il risultato è lo stesso. Ogni test ricostruisce i propri oggetti, quindi l'ordine di esecuzione non conta. I test sui file usano una cartella temporanea (`@TempDir`) che sparisce a fine test.
 
 **Indipendenti.** Ogni test verifica una regola e non dipende dagli altri.
 
