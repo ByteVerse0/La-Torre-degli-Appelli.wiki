@@ -73,10 +73,10 @@ Una sottoclasse deve poter essere usata **al posto della classe madre** senza so
 Quando la GUI passa un `Esame` a `EsameController`, non sa di quale tipo sia: il comportamento è sempre quello del contratto.
 
 ### Vantaggi
-La struttura garantisce l'**ordine dei passi**: ogni prova controlla l'ammissione, corregge e restituisce un `RisultatoEsame` allo stesso modo, e nessuna sottoclasse può cambiarlo. Cosa succede dentro ogni passo (chi è ammesso, l'effetto di ogni risposta, quante ne servono) lo decide la sottoclasse, quindi rispettare il contratto resta una responsabilità di chi la scrive.
+La struttura garantisce l'**ordine dei passi**: ogni prova controlla l'ammissione, corregge e restituisce un `RisultatoEsame` allo stesso modo, e nessuna sottoclasse può cambiarlo. Cosa succede dentro ogni passo (chi è ammesso, l'effetto di ogni risposta, quante ne servono) lo decide la sottoclasse, quindi rispettare il contratto resta una responsabilità di chi la scrive. Per questo il contratto è scritto nel Javadoc di ogni *hook* (riassunto nel [Package Model](Package-Model)): ad esempio `superata` deve andare "a scalare", altrimenti `corretteNecessarie()` mostrerebbe una soglia sbagliata.
 
 ### Dettaglio
-`EsameFinale` ridefinisce `motivoDelRifiuto` per distinguere "stress troppo alto" da "conoscenza insufficiente". È una variazione prevista dal contratto, perché il risultato resta un `EsitoEsame` valido.
+`EsameFinale` ridefinisce `motivoDelRifiuto` per distinguere "stress troppo alto" da "conoscenza insufficiente". È una variazione prevista dal contratto, perché restituisce ancora un esito di prova non svolta (`BLOCCATO_DA_STRESS` o `NON_AMMESSO`). Se restituisse `SUPERATO` violerebbe il contratto: una prova mai fatta risulterebbe superata.
 
 ---
 

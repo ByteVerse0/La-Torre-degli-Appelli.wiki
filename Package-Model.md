@@ -143,6 +143,13 @@ Il percorso di una prova è sempre lo stesso: si controlla l'ammissione, si corr
 - **Le domande si scelgono a caso, ma in modo ripetibile nei test.** Ogni prova ha un secondo costruttore che riceve un `Random`, come `DomandaMescolata` e `StudioService`: con lo stesso generatore sceglie le stesse domande. `Esame.domandeMescolate` mescola tutte le domande del corso; la prova intermedia prende le prime 3, l'esame finale le ordina per difficoltà e prende le prime 5.
 - **Premi e penalità finali** (+5 conoscenza, +10 stress, +20 stress, CFU) non sono qui, ma nei service (vedi [Package Service](Package-Service)).
 
+### Cosa deve rispettare una nuova prova
+Le regole per chi scrive una sottoclasse sono nel Javadoc di ogni *hook* di `Esame`. In breve:
+- **`ammette`**: se restituisce falso la prova non si svolge, nessuna risposta viene corretta e lo studente resta com'era.
+- **`motivoDelRifiuto`**: si usa solo quando lo studente non è ammesso, quindi deve restituire `NON_AMMESSO` o `BLOCCATO_DA_STRESS`, mai `SUPERATO` o `NON_SUPERATO`. Se la sottoclasse non lo ridefinisce, vale `NON_AMMESSO`.
+- **`applicaCorretta` e `applicaErrata`**: cambiano lo studente subito, una risposta alla volta, ma non decidono se la prova è superata.
+- **`superata`**: la regola deve andare "a scalare": se un certo numero di risposte giuste basta, deve bastare anche un numero più alto. `corretteNecessarie()` cerca il primo numero che basta e conta su questo; una regola diversa mostrerebbe al giocatore una soglia sbagliata.
+
 ---
 
 ## `RisultatoEsame`
@@ -241,7 +248,7 @@ Decidere lo stato di un corso è una **regola di gioco**, non una scelta grafica
 
 ## Estendibilità
 - **Aggiungere una difficoltà**: una riga nell'enum `Difficolta`, con i suoi numeri.
-- **Aggiungere un tipo di esame**: una sottoclasse di `Esame` che implementa `ammette`, `applicaCorretta`, `applicaErrata` e `superata`. Per usarlo nel gioco servono anche i metodi di creazione e di tentativo in `GameEngine` (oggi scritti per le due prove esistenti) e il collegamento in `GuiApp`.
+- **Aggiungere un tipo di esame**: una sottoclasse di `Esame` che implementa `ammette`, `applicaCorretta`, `applicaErrata` e `superata`, rispettando le regole di *Cosa deve rispettare una nuova prova*. Per usarlo nel gioco servono anche i metodi di creazione e di tentativo in `GameEngine` (oggi scritti per le due prove esistenti) e il collegamento in `GuiApp`.
 - **Cambiare le soglie di ammissione**: le costanti in `RegoleDiAmmissione`.
 - **Cambiare gli effetti delle risposte**: i numeri in `Difficolta`.
 

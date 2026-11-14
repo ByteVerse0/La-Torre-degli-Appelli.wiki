@@ -33,10 +33,16 @@ I dati sono di due tipi con esigenze diverse, e sono trattati in modo diverso.
 Descrivono come il resto del gioco chiede i dati, senza dire da dove vengono.
 
 `ReadRepository<T, ID>` offre due operazioni:
-- `findById(ID)`: restituisce l'elemento con quell'identificatore, oppure niente (un `Optional`);
-- `findAll()`: restituisce tutti gli elementi.
+- `findById(ID)`: restituisce l'elemento con quell'identificatore, oppure un `Optional` vuoto se non c'è;
+- `findAll()`: restituisce tutti gli elementi, oppure una lista vuota se non ce ne sono.
 
-`Repository<T, ID>` **estende** `ReadRepository` e aggiunge una sola operazione, `save(T)`.
+`Repository<T, ID>` **estende** `ReadRepository` e aggiunge una sola operazione, `save(T)`: se esiste già un elemento con lo stesso identificatore lo sostituisce, senza aggiungerne un secondo, e lascia com'erano gli altri.
+
+### Cosa deve rispettare ogni repository
+Queste regole sono scritte nel Javadoc delle due interfacce, perché il resto del gioco conta su di esse. Valgono per i repository di oggi e per quelli che si aggiungeranno (ad esempio uno in JSON):
+- non si restituisce mai `null`: al suo posto un `Optional` vuoto o una lista vuota;
+- se i dati non si riescono a leggere o a scrivere si lancia una `PersistenzaException`, e nessun'altra eccezione: `AccessoService` e `MappaController` catturano soltanto quella (vedi più sotto, *Perché un'eccezione con un tipo suo*);
+- `save` sostituisce e non duplica: la matricola identifica una sola partita.
 
 ### Perché due interfacce
 Chi deve solo leggere non deve poter scrivere. I corsi non vanno mai modificati durante il gioco, quindi `XmlCorsoRepository` implementa solo `ReadRepository`: non ha un `save` da implementare a vuoto o da far fallire. `AccessoService` legge i salvataggi ma non li scrive, quindi chiede un `ReadRepository`. Questo è il principio di **segregazione delle interfacce**: ognuno vede solo ciò che gli serve.

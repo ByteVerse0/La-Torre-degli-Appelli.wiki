@@ -41,7 +41,7 @@ I controller **non contengono regole di gioco**: quanto stress e conoscenza camb
 - `Caratteri` registra i font del gioco leggendone il nome dal file stesso; `FamigliaCarattere` è l'enum che permette di scegliere il font da FXML con una parola.
 - `Luogo` (enum) porta posizione, colore e un `Predicate<GameEngine>` che decide quando è disponibile: **OCP**, un nuovo luogo è una riga.
 - `LuogoDiRelax` (record) elenca i luoghi di relax con i loro testi e l'attività associata: aggiungerne uno è una riga.
-- `TestiEsame` compone le frasi della schermata di una prova (introduzione, titolo del risultato, riepilogo, CFU ottenuti, ripasso delle domande sbagliate) dai numeri che riceve: `EsameController` decide solo cosa mostrare in ogni fase. Come `RegoleDelGioco`, non importa JavaFX ed è testato.
+- `TestiEsame` compone le frasi della schermata di una prova (introduzione, titolo del risultato, riepilogo, CFU ottenuti, ripasso delle domande sbagliate) dai numeri che riceve: `EsameController` decide solo cosa mostrare in ogni fase. Due frasi le usano anche altre schermate, così sono scritte una volta sola: il titolo "Domanda X di Y" lo usa anche il quiz di studio (`StudioController`), e il messaggio "Stress troppo alto per l'esame finale" anche l'Università (`UniversitaController`). Come `RegoleDelGioco`, non importa JavaFX ed è testato.
 - `RegoleDelGioco` costruisce il testo del pop-up delle regole leggendo numeri e nomi dei luoghi **dalle costanti del gioco**, non riscrivendoli (così resta coerente se una regola cambia). Non importa JavaFX, ma usa `Luogo`, che contiene un `Color`: i test non devono avviare l'interfaccia, anche se toccano una classe di JavaFX.
 
 ## Il modello avvisa le viste
