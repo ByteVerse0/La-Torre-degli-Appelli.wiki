@@ -1,9 +1,7 @@
 # Principi SOLID
 
 ## A cosa serve questa pagina
-Raccoglie le scelte di progettazione del progetto, spiegate una per una: quali principi e quali pattern sono stati applicati. Spiega anche dove si è scelto di *non* applicare un principio e perché, e dove una scelta ha un limite.
-
-I principi non sono stati applicati ovunque per obbligo, ma dove risolvono un problema reale.
+Raccoglie le scelte di progettazione del progetto, spiegate una per una. Per ogni principio spiega dove è applicato nel codice. Dove l'applicazione non è ancora completa, indica il limite e come si risolve.
 
 ## Riepilogo
 
@@ -110,7 +108,8 @@ Le classi che contengono le regole devono dipendere da **interfacce**, non da cl
 Il dominio e i service si possono usare e testare senza file e senza grafica. Cambiare tecnologia (JSON, database, un'altra interfaccia) significa scrivere una nuova implementazione, senza toccare le regole.
 
 ### Limiti
-`GameEngine` crea i suoi tre service con `new`, nel costruttore: dipende direttamente da `VerificaService`, `EsameService` e `RelaxService`. Si potrebbero iniettare dall'esterno, ma non c'è un caso reale in cui debbano cambiare, e i test li usano così come sono. Vedi la sezione seguente.
+- `GameEngine` crea i suoi tre service con `new`, nel costruttore: dipende direttamente da `VerificaService`, `EsameService` e `RelaxService`. Si risolve passandoli dal costruttore, creati da `GameEngineFactory`.
+- I controller dipendono dalla classe `GameEngine` e non da un'interfaccia. Si risolve estraendo un'interfaccia con i metodi che i controller usano.
 
 ---
 
@@ -127,21 +126,9 @@ Il dominio e i service si possono usare e testare senza file e senza grafica. Ca
 
 ---
 
-# Le scelte di non-applicazione
+# Altre scelte di progettazione
 
-Capire quando **non** applicare un principio fa parte della progettazione. Queste sono le scelte volute.
-
-## Nessuna interfaccia sopra `GameEngine`
-**Cosa sarebbe stato.** Un'interfaccia che `GameEngine` implementa, e controller che dipendono dall'interfaccia.
-
-**Perché no.** `GameEngine` è unico e non ha alternative: un'interfaccia con una sola implementazione sarebbe un'astrazione senza motivo, da mantenere senza che serva a nulla. Le interfacce sono state messe dove le cose **variano davvero**: i repository (XML oggi, altro domani), le attività di relax, l'osservatore.
-
-**Il costo.** I controller dipendono da una classe concreta, e i test dei controller (che non ci sono) richiederebbero un motore vero. La logica è invece testata a livello di service e dominio, senza grafica.
-
-## `GameEngine` crea i suoi service con `new`
-**Perché.** I tre service non hanno alternative e non ci sono casi in cui il gioco debba usarne di diversi. Iniettarli dal costruttore aggiungerebbe codice di assemblaggio senza vantaggio concreto.
-
-**Il costo.** Non si può sostituire un service nei test del motore. Nei test si usa quello reale, che è semplice e senza dipendenze esterne.
+Scelte che non riguardano un principio SOLID in particolare, ognuna con il suo motivo.
 
 ## Nessun `Professore` e nessuna superclasse `Persona`
 **Perché.** Non esiste un secondo personaggio con cui lo studente condivida stato, quindi una superclasse comune `Persona` raccoglierebbe quasi nulla e le sottoclassi dovrebbero ignorare metà di ciò che ereditano (contro l'ISP). Per lo stesso motivo non c'è una classe `Professore`: avrebbe avuto solo nomi finti e l'unico compito di creare l'esame (`new EsameFinale(corso)`). Il "livello finale" della materia **è l'esame**: `GameEngine` tiene l'elenco dei corsi (`getCorsi()`) e crea direttamente le prove.

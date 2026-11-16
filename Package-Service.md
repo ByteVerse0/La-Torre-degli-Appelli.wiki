@@ -197,7 +197,7 @@ Interfaccia con un solo metodo, `partitaCambiata()`. Chi la implementa viene avv
 - **SRP**: ogni service ha una responsabilità; `GameEngine` coordina;
 - **ISP**: `AscoltatoreDiPartita` ha un solo metodo; `AccessoService` chiede solo la lettura.
 - **DIP**: `AccessoService` dipende dall'astrazione `ReadRepository`, non dall'XML.
-- Il quadro completo, con le scelte di non-applicazione, è in [Principi SOLID](Principi-SOLID).
+- Il quadro completo, con i limiti di ogni principio, è in [Principi SOLID](Principi-SOLID).
 
 ## Estendibilità
 - **Nuovo frontend** (console, web): riusa `GameEngine` e gli stessi service; le regole non sono nella GUI.

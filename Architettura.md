@@ -101,5 +101,5 @@ Il flusso attraversa tutti i livelli. Il dominio non sa nulla di ciò che sta so
 - **Ogni regola ha un posto solo**, quindi cambiarla non ha effetti in altre parti.
 - **Il gioco si estende aggiungendo codice**, non modificandolo (vedi [Estendibilità](Estendibilita)).
 
-I principi di progettazione dietro queste scelte, e i casi in cui si è scelto di non applicarli, sono in [Principi SOLID](Principi-SOLID).
+I principi di progettazione dietro queste scelte, con i loro limiti, sono in [Principi SOLID](Principi-SOLID).
 
