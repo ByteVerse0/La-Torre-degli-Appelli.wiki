@@ -4,7 +4,7 @@
 Durante lo sviluppo di "*La Torre degli Appelli*" ho usato strumenti di intelligenza artificiale come supporto alla progettazione, alla scrittura e alla revisione del codice, ai test e alla documentazione. In questa pagina descrivo per cosa li ho usati e cosa non hanno fatto.
 
 ## Strumenti usati
-**Claude (Anthropic)**, L'ho usato per architettura, codice, interfaccia grafica, persistenza, revisione, refactoring, test e documentazione.
+**Claude (Anthropic)**, l'ho usato per architettura, codice, interfaccia grafica, persistenza, revisione, refactoring, test e documentazione.
 
 **Gemini (Google)**, come generatore di immagini, per le illustrazioni del gioco.
 
@@ -14,7 +14,7 @@ Il ruolo principale dell'AI è stato quello di confronto: l'ho usata per ottener
 
 **Progettazione.** Mi è stata d’aiuto nel riorganizzare il progetto in package, nel definire le responsabilità di ogni classe e nell’applicare i principi SOLID.
 
-**Codice.** Per parte del codice ho usato le proposte dell'AI come punto di partenza: le ho implementate, adattate al resto del progetto e implementate.
+**Codice.** Per parte del codice ho usato le proposte dell'AI come punto di partenza: le ho implementate e adattate al resto del progetto.
 
 **Revisione e refactoring.** L'ho usata per revisioni periodiche: segnalare codice non più usato, controlli mancanti e piccole incoerenze.
 
